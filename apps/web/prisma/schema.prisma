@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  name      String?
+  campaigns Campaign[]
+  channels  Channel[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model Channel {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String   // "instagram" | "email"
+  name      String
+  config    String   // JSON string for credentials/tokens
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, type])
+}
+
+model Campaign {
+  id         String       @id @default(cuid())
+  userId     String
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name       String
+  channel    String       // "instagram" | "email"
+  message    String
+  subject    String?      // email subject line
+  recipients String       // JSON array of recipient identifiers
+  schedule   Schedule?
+  enabled    Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  logs       MessageLog[]
+
+  @@index([userId])
+  @@index([channel])
+}
+
+model Schedule {
+  id         String    @id @default(cuid())
+  campaignId String    @unique
+  campaign   Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  cronExpr   String    // e.g. "0 9 * * 1-5"
+  timezone   String    @default("UTC")
+  nextRunAt  DateTime?
+  lastRunAt  DateTime?
+  enabled    Boolean   @default(true)
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+}
+
+model MessageLog {
+  id         String   @id @default(cuid())
+  campaignId String
+  campaign   Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  recipient  String
+  channel    String
+  status     String   // "sent" | "failed" | "pending"
+  error      String?
+  sentAt     DateTime @default(now())
+
+  @@index([campaignId])
+  @@index([status])
+  @@index([sentAt])
+}

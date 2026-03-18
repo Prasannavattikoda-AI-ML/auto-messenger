@@ -1,0 +1,15 @@
+{
+  "expo": {
+    "name": "Auto Messenger",
+    "slug": "auto-messenger",
+    "version": "1.0.0",
+    "scheme": "auto-messenger",
+    "platforms": ["ios", "android"],
+    "ios": {
+      "bundleIdentifier": "com.automessenger.app"
+    },
+    "android": {
+      "package": "com.automessenger.app"
+    }
+  }
+}

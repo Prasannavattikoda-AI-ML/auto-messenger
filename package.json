@@ -1,0 +1,15 @@
+{
+  "name": "auto-messenger",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=web",
+    "build": "npm run build --workspace=web",
+    "db:push": "npx --workspace=web prisma db push",
+    "db:studio": "npx --workspace=web prisma studio"
+  }
+}
